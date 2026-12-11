@@ -27,6 +27,25 @@ before(async () => {
     url = `http://127.0.0.1:${http.address().port}`;
 });
 after(async () => { if (http) await new Promise(r => http.close(r)); });
+test('new accounts and travelers cannot bypass friend approval with legacy seeding', async () => {
+    const joined = await api('/api/join', 'POST', { firstName: 'NewTravelerTest', role: 'traveler', homeAirport: 'JFK' });
+    assert.equal(joined.status, 200);
+    const created = await get('SELECT friends_seeded FROM pilots WHERE pilot_key=?', [joined.data.pilotKey]);
+    assert.equal(created.friends_seeded, 1);
+    // Even an older unseeded Traveler or Viewer cannot import arbitrary accepted friends.
+    for (const key of ['ttraveler', 'tviewer']) {
+        await run('UPDATE pilots SET friends_seeded=0 WHERE pilot_key=?', [key]);
+        const seeded = await api('/api/friends/seed', 'POST', { token: key + '-token', keys: ['tstranger'] });
+        assert.equal(seeded.status, 200);
+        assert.equal(seeded.data.seeded, false);
+        assert.equal((await api('/api/pilots/tstranger?token=' + key + '-token')).status, 403);
+    }
+    const pilot = await api('/api/join', 'POST', { firstName: 'NewPilotTest', role: 'Pilot' });
+    assert.equal(pilot.status, 200);
+    const seeded = await api('/api/friends/seed', 'POST', { token: pilot.data.token, keys: ['tstranger'] });
+    assert.equal(seeded.data.seeded, false);
+    assert.equal((await api('/api/pilots/tstranger?token=' + pilot.data.token)).status, 403);
+});
 test('travelers register in the roster while viewers remain friend-gated', async () => {
     const traveler = await api('/api/pilots-directory?token=ttraveler-token');
     assert.equal(traveler.status, 200);

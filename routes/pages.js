@@ -80,7 +80,7 @@ app.post('/api/join', async (req, res) => {
     const tryInsert = (key, attempt) => {
         const finalKey = attempt === 0 ? key : `${key}${attempt}`;
         db.run(
-            `INSERT INTO pilots (pilot_key, name, base, home_airport, role, parser_type, airline_code, token) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO pilots (pilot_key, name, base, home_airport, role, parser_type, airline_code, token, friends_seeded) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`,
             [finalKey, name, safeRole === 'traveler' ? safeHome : cleanAirport(base), safeHome, safeRole, safeParser, safeCode, token],
             function(err) {
                 if (err && err.message.includes('UNIQUE')) return tryInsert(key, attempt + 1);

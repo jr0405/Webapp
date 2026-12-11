@@ -4,7 +4,7 @@ Current behavior only. Past bugs and why things were built this way: `CLAUDE_HIS
 
 ## Traveler accounts
 
-Admin ? Users ? Edit User ? Account Type offers Pilot, Traveler, and Viewer. Choose Traveler to convert an existing viewer in place: its pilot key, login token, schedule rows, and accepted friendships remain. `shared_by` is cleared so the account becomes independent of the original family share link. Existing viewers stay read-only.
+Admin → Users → Edit User → Account Type offers Pilot, Traveler, and Viewer. Choose Traveler to convert an existing viewer in place: its pilot key, login token, schedule rows, and accepted friendships remain. `shared_by` is cleared so the account becomes independent of the original family share link. Existing viewers stay read-only.
 
 Travelers use `role='traveler'`, `parser_type='none'`, no airline code, and their home airport as base. They enter/edit/delete their own flights; the server stores them as manual `flight` segments with `trip='PERSONAL'` and no deadhead flag. Calendar, list, map, and friend-gated crossings use the existing schedule pipeline. The admin form shows Home Airport without airline/operator setup. Upload/sync, schedule reminders, and pilot Year in Review controls are hidden; the API rejects traveler uploads, syncs, duty settings, and bulk clears. Self-edit cannot change the account role or enable a schedule parser. Viewers are rejected by flight write endpoints on the server too.
 
@@ -206,3 +206,5 @@ A non-200 schedule-fetch response logs the actual HTTP status + a response snipp
 ## Malformed JSON requests
 
 A request with an unparseable JSON body gets `400 {"error":"Invalid JSON"}` and one `[bad-json]` line in the error log with the time, IP, method, path, user agent and first 200 characters of the body. Token values in that body are masked.
+
+New accounts start with `friends_seeded=1`; the legacy friends import is not available to viewers or travelers. New friendships use the request/accept flow or explicit admin assignment.

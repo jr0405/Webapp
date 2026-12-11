@@ -9,7 +9,7 @@ function setup() {
     function node(id) {
         if (!nodes.has(id)) {
             const classes = new Set();
-            nodes.set(id, { value: '', textContent: '', disabled: false,
+            nodes.set(id, { value: '', textContent: '', disabled: false, className: '', style: {},
                 classList: {
                     add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c),
                     toggle(c, force) { const on = force === undefined ? !classes.has(c) : force; if (on) classes.add(c); else classes.delete(c); return on; }
@@ -56,4 +56,35 @@ test('switching back to Pilot restores NetJets and dated base changes', () => {
     vm.runInContext("_setAccountType('pilot');", ui.context);
     assert.equal(ui.node('edit-user-netjets-section').classList.contains('hidden'), false);
     assert.equal(ui.node('edit-user-base-effective-row').classList.contains('hidden'), false);
+});
+
+function flightForm(viewing, recipient) {
+    const ui = setup();
+    Object.assign(ui.context, { myPilot: null, currentPilot: viewing, PILOT_ROLES: { traveler: 'traveler', pilot: 'Pilot' } });
+    ui.node('add-pilot').value = recipient;
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../frontend/src/modals/add-flight.js'), 'utf8'), ui.context);
+    return ui;
+}
+test('admin flight categories follow recipient when switching between Pilot and Traveler', () => {
+    const ui = flightForm('traveler', 'pilot');
+    vm.runInContext("setAddFlightType('work');", ui.context);
+    assert.equal(vm.runInContext('_addFlightType', ui.context), 'work');
+    assert.equal(ui.node('ftype-work').classList.contains('hidden'), false);
+    const template = fs.readFileSync(path.join(__dirname, '../frontend/app.template.html'), 'utf8');
+    const changeHandler = template.match(/<select id="add-pilot"[^>]*onchange="([^"]+)"/)[1];
+    ui.node('add-pilot').value = 'traveler';
+    vm.runInContext(changeHandler, ui.context);
+    assert.equal(vm.runInContext('_addFlightType', ui.context), 'personal');
+    assert.equal(ui.node('ftype-work').classList.contains('hidden'), true);
+    ui.node('add-pilot').value = 'pilot';
+    vm.runInContext(changeHandler, ui.context);
+    assert.equal(ui.node('ftype-work').classList.contains('hidden'), false);
+    vm.runInContext("setAddFlightType('work');", ui.context);
+    assert.equal(vm.runInContext('_addFlightType', ui.context), 'work');
+});
+test('admin adding for Traveler while viewing Pilot is restricted to personal flights', () => {
+    const ui = flightForm('pilot', 'traveler');
+    vm.runInContext("setAddFlightType('work');", ui.context);
+    assert.equal(vm.runInContext('_addFlightType', ui.context), 'personal');
+    assert.equal(ui.node('ftype-work').classList.contains('hidden'), true);
 });

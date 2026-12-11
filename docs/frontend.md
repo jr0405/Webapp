@@ -348,3 +348,5 @@ Opens for every pilot on `WRAPPED_OPENS` (2026-12-15); before that only admin an
 ## Traveler identity
 
 `initIdentity()` reads `isTraveler` from `/api/pilots/by-token/:token` and sets `myTraveler` alongside `myPilot`. Travelers register in the roster and friend-gated schedule selectors like pilots. Their manual-flight form offers Personal only; upload/sync, pilot schedule setup, upload reminders, and Year in Review are hidden. Admin Account Type can convert a viewer without changing their login link or friendships. Home airport is managed in the admin form.
+
+The Add Flight category controls follow the selected recipient (`#add-pilot`), including changes while the modal is open. Admins can switch between pilots and travelers without the currently viewed calendar imposing the wrong flight categories.

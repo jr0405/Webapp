@@ -98,7 +98,7 @@ Add flights manually for any pilot in four categories:
 ### Identity & access
 Four kinds of logged-in identity, resolved from a URL token (`?u=TOKEN`):
 - **Pilot** — sees their own schedule plus any pilot they've friended (mutual, accepted request required)
-- **Traveler** ? a non-pilot who manually tracks personal flights in calendar/list/map and finds crossings with accepted friends; admins can convert an existing viewer without changing their login link.
+- **Traveler** — a non-pilot who manually tracks personal flights in calendar/list/map and finds crossings with accepted friends; admins can convert an existing viewer without changing their login link.
 - **Viewer** — a read-only guest account; also friend-gated, but admin-assigned only (no self-service request/accept UI)
 - **Admin** — sees everyone unconditionally, manages users/parsers/friendships from the admin panel
 
