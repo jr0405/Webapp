@@ -587,3 +587,7 @@ Kyle's March 2026 sat incomplete for 9 months because the Schedaero sync never l
 ## 2026-12-10 — Airline ETD compared as a gate time
 
 Kyle saw Mark's DAL2403 IAH->ATL as 19 min late with an 18:47 ETD while FlightAware showed 18:38 and the schedule 18:28. TFMS had nothing changed: igtd/airlineOutTime 18:28 (gate), originalDeparture/airlineOffTime 18:47 (planned wheels-off), etd 18:47 with etdType SCHEDULED. The app compared TFMS's wheels-off estimate with the scheduled gate time, so every airline leg looked late by its taxi-out (10+ min trips the "Delayed" badge). Fix: `gateEtd()` in lib/late-leg.js takes the planned taxi (originalDeparture − igtd, 1–60 min) off the estimate before /api/flight-status sends it; tests/late-leg.test.js. The arrival side (eta is wheels-on, the schedule is gate-in) is the same mismatch in the other direction, smaller in effect (a late arrival reads a few minutes less late); not changed.
+
+## 2026-12-10 - Pull request CI
+
+Added GitHub Actions checks for pull requests, pushes to server, and manual dispatches: install the lockfile dependencies on Node.js 24/Ubuntu, run tests, build the frontend, and reject generated-file drift. Jobs have read-only repository permissions, no saved Git credentials, a timeout, and cancel superseded runs. CI needs no production or FAA credentials.
