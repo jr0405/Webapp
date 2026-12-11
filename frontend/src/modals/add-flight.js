@@ -18,6 +18,9 @@
             }
         }
         function setAddFlightType(type) {
+            const traveler = PILOT_ROLES[myPilot || currentPilot] === 'traveler';
+            if (traveler) type = 'personal';
+            ['work', 'dh', 'commute', 'training', 'vacation'].forEach(t => document.getElementById(`ftype-${t}`)?.classList.toggle('hidden', traveler));
             _addFlightType = type;
             _applyNetjetsPrefill(type);
             const colors    = { work: 'bg-blue-600 text-white', dh: 'bg-pink-700 text-white', commute: 'bg-amber-600 text-white', personal: 'bg-violet-600 text-white', training: 'bg-orange-600 text-white', vacation: 'bg-teal-600 text-white' };
